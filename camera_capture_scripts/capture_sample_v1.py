@@ -27,7 +27,7 @@ import cv2
 import freenect
 import numpy as np
 
-from capture_pair import ROOT, capture_stereo
+from capture_pair_v1 import ROOT, capture_stereo
 
 KINECT_POSITIONS = ("left", "right")
 N_DEPTH_FRAMES = 30        # static scene -> average many frames to cut noise
