@@ -36,7 +36,9 @@ LEFT_IDX, RIGHT_IDX = 0, 1     # verify once by covering a lens
 
 SIZE = (2304, 1296)            # full-FOV 2x2-binned sensor mode (56 fps max)
 FPS = 30.0                     # fixed; sync needs both cameras at the same rate, below the mode max
-LENS_POSITION = 0.8            # dioptres. MUST equal the value you calibrate at (0.0 = infinity)
+# Dioptres per camera (0.0 = infinity). Pick with focus_sweep.py, then calibrate at these
+# EXACT values. The two modules' focus scales are nominal, so they may need different values.
+LENS_POSITIONS = {LEFT_IDX: 0.8, RIGHT_IDX: 0.8}
 
 N_PAIRS = 1000
 SAVE_INTERVAL_S = 1.0          # save one pair per second from the 30 fps stream
@@ -72,7 +74,7 @@ def open_cam(idx: int, sync_mode: int) -> Picamera2:
     cc = cam.camera_controls
     ctrl = {"FrameDurationLimits": (FRAME_US, FRAME_US),
             "AfMode": controls.AfModeEnum.Manual,
-            "LensPosition": LENS_POSITION}
+            "LensPosition": LENS_POSITIONS[idx]}
     if "SyncMode" in cc:
         ctrl["SyncMode"] = sync_mode
     if "SyncFrames" in cc:
@@ -224,7 +226,7 @@ def main() -> int:
         out = ROOT / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         out.mkdir(parents=True, exist_ok=True)
         with open(out / "session.json", "w") as f:
-            json.dump({"size": SIZE, "fps": FPS, "lens_position": LENS_POSITION,
+            json.dump({"size": SIZE, "fps": FPS, "lens_positions": LENS_POSITIONS,
                        "left_idx": LEFT_IDX, "right_idx": RIGHT_IDX,
                        "synced": synced, "sync_supported": sync_supported,
                        "save_interval_s": SAVE_INTERVAL_S,
